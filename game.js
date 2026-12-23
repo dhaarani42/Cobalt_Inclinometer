@@ -515,3 +515,50 @@
       playTone(740, .16);
       if (levelIndex === 0) {
         unlocked = true;
+        try { localStorage.setItem('graveline-protocol-clear', 'yes'); } catch (_) { /* progress remains unlocked for this session */ }
+      }
+      return;
+    }
+    if (previousElapsed === 0) run.hintShown = true;
+  }
+
+  function adjustNode(nodeIndex, amount) {
+    if (state !== 'playing' || !run) return;
+    if (run.lockedNode === nodeIndex) {
+      notify(`NODE ${nodeIndex + 1} IS EMP-LOCKED Ã¢â‚¬â€ ADJUST ANOTHER NODE`);
+      playTone(155, .06, 'square');
+      return;
+    }
+    selectedNode = nodeIndex;
+    const before = run.nodes[nodeIndex];
+    run.nodes[nodeIndex] = Math.max(-28, Math.min(28, before + amount));
+    if (run.nodes[nodeIndex] !== before) {
+      run.lastAdjusted = nodeIndex;
+      playTone(370 + Math.abs(amount) * 6, .025, 'triangle');
+    }
+  }
+  function selectNode(index) {
+    if (!run || index < 0 || index >= run.nodes.length) return;
+    selectedNode = index;
+    if (run.lockedNode === index) notify(`NODE ${index + 1} LOCKED Ã¢â‚¬â€ SELECT ANOTHER NODE TO TRIM`);
+    else playTone(300, .035);
+  }
+  function pauseGame() {
+    if (state === 'playing') {
+      previousState = state;
+      state = 'paused';
+    } else if (state === 'paused') state = previousState;
+  }
+  function restartLevel() {
+    if (run) startLevel(levelIndex);
+  }
+
+  function routeGeometry() {
+    return { x: 90 + run.progress * 1100, y: routeYAt(run.progress) };
+  }
+  function drawRoute() {
+    const samples = 31;
+    const points = [];
+    for (let i = 0; i <= samples; i++) {
+      const p = i / samples;
+      const point = { x: 90 + p * 1100, y: routeYAt(p) };
