@@ -139,3 +139,50 @@
   function drawBackdrop(time) {
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, '#08131e');
+    grad.addColorStop(.48, '#0b1b26');
+    grad.addColorStop(1, '#071018');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.globalAlpha = .42;
+    const haze = ctx.createRadialGradient(710, 365, 30, 710, 365, 600);
+    haze.addColorStop(0, 'rgba(27, 104, 132, .3)');
+    haze.addColorStop(1, 'rgba(7, 14, 22, 0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    // The ceiling silhouette and rock seams give the chamber depth without external art.
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(W, 0);
+    ctx.lineTo(W, 175);
+    ctx.lineTo(1100, 158);
+    ctx.lineTo(1008, 174);
+    ctx.lineTo(887, 149);
+    ctx.lineTo(735, 168);
+    ctx.lineTo(610, 137);
+    ctx.lineTo(485, 163);
+    ctx.lineTo(344, 142);
+    ctx.lineTo(220, 166);
+    ctx.lineTo(94, 143);
+    ctx.lineTo(0, 168);
+    ctx.closePath();
+    const rock = ctx.createLinearGradient(0, 0, 0, 180);
+    rock.addColorStop(0, '#111e28');
+    rock.addColorStop(1, '#0a1821');
+    ctx.fillStyle = rock;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(89, 117, 126, .19)';
+    ctx.lineWidth = 1;
+    [[55, 45, 126, 91], [315, 37, 279, 104], [565, 29, 611, 103], [915, 34, 868, 101], [1130, 36, 1161, 93]].forEach(([x1, y1, x2, y2]) => {
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    });
+
+    drawCrystalCluster(113, 405, .95, time);
+    drawCrystalCluster(1090, 457, 1.18, time + 2);
+    drawCrystalCluster(983, 239, .62, time + 1);
+    drawMachinery();
+    drawFloor();
+  }
