@@ -92,3 +92,50 @@
   function addHit(x, y, w, h, action, disabled = false) {
     hitAreas.push({ x, y, w, h, action, disabled });
   }
+  function button(label, x, y, w, h, action, options = {}) {
+    const disabled = !!options.disabled;
+    const hovered = pointer.x >= x && pointer.x <= x + w && pointer.y >= y && pointer.y <= y + h;
+    const fill = disabled ? '#101e27' : options.primary ? (hovered ? '#8af5ed' : COLORS.cyan) : (hovered ? '#173744' : '#102631');
+    const ink = options.primary && !disabled ? '#06131a' : disabled ? '#566b74' : (options.danger ? COLORS.red : COLORS.pale);
+    roundRect(x, y, w, h, 7, fill, disabled ? '#263740' : options.primary ? '#9ef9f1' : (hovered ? '#57b7bf' : '#31515d'));
+    if (options.icon) text(options.icon, x + 20, y + h / 2, 14, ink, 700, 'center');
+    text(label, x + w / 2 + (options.icon ? 7 : 0), y + h / 2, options.small ? 12 : 14, ink, 800, 'center');
+    addHit(x, y, w, h, action, disabled);
+  }
+  function panel(x, y, w, h, fill = 'rgba(8, 24, 34, .94)') {
+    roundRect(x, y, w, h, 10, fill, 'rgba(104, 180, 190, .25)');
+  }
+  function soundToggle(x, y, w = 104) {
+    button(soundOn ? 'SOUND  ON' : 'SOUND  OFF', x, y, w, 36, toggleSound, { small: true });
+  }
+  function playTone(frequency = 500, length = .045, type = 'sine') {
+    if (!soundOn) return;
+    try {
+      audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(.045, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + length);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + length);
+    } catch (error) {
+      console.warn('Audio could not be started:', error);
+    }
+  }
+  function toggleSound() {
+    soundOn = !soundOn;
+    if (soundOn) playTone(640, .06);
+  }
+  function notify(message) {
+    toast = message;
+    toastUntil = performance.now() + 1900;
+  }
+
+  function drawBackdrop(time) {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#08131e');
