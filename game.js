@@ -750,3 +750,50 @@
     button('RETURN TO ROUTES', 432, 447, 200, 43, () => { state = 'select'; }, { small: true });
     soundToggle(650, 450, 174);
     mono('P / ESC TO RESUME     R TO RESTART', 640, 531, 9, '#718a94', 'center');
+  }
+  function drawGameOver() {
+    drawPlaying(performance.now() / 1000);
+    drawOverlay('CARGO LOST', 'HAUL FAILURE  /  LOAD OUTSIDE SAFE PARAMETERS',
+      `Integrity: ${Math.ceil(run.integrity)}%     Final score: ${run.score}. The carrier tipped or its cargo integrity reached zero. Re-trim sooner and use the travel brake when the load is settling.`);
+    button('RETRY THIS RUN', 432, 407, 200, 48, restartLevel, { primary: true });
+    button('CHOOSE A ROUTE', 644, 407, 180, 48, () => { state = 'select'; });
+    button('PLAY AGAIN', 520, 470, 200, 42, () => { state = 'select'; }, { small: true });
+  }
+  function drawLevelComplete() {
+    drawPlaying(performance.now() / 1000);
+    const isFinal = levelIndex === LEVELS.length - 1;
+    drawOverlay(isFinal ? 'HAUL DELIVERED' : 'RUN COMPLETE', isFinal ? 'ORE STORM  /  ALL ROUTES CLEARED' : 'DEEP MINE  /  TRAINING HAUL SECURED',
+      `Distance: 100%     Cargo integrity: ${Math.ceil(run.integrity)}%     Score: ${run.score}. ${isFinal ? 'Both routes are complete. The balance protocol held.' : 'The haul is secure. The Ore Storm is now unlocked.'}`);
+    button(isFinal ? 'PLAY AGAIN' : 'CONTINUE TO ORE STORM', 438, 420, isFinal ? 190 : 242, 48, () => {
+      if (isFinal) state = 'select'; else startLevel(1);
+    }, { primary: true });
+    button('ROUTE SELECT', isFinal ? 645 : 690, 420, 151, 48, () => { state = 'select'; });
+  }
+  function draw() {
+    hitAreas = [];
+    drawBackdrop(performance.now() / 1000);
+    if (state === 'title') drawTitle();
+    else if (state === 'howto') drawHowTo();
+    else if (state === 'select') drawSelect();
+    else if (state === 'playing') drawPlaying(performance.now() / 1000);
+    else if (state === 'paused') drawPaused();
+    else if (state === 'gameOver') drawGameOver();
+    else if (state === 'levelComplete') drawLevelComplete();
+    else if (state === 'victory') drawTitle();
+    if (toast && performance.now() < toastUntil && state === 'playing') {
+      ctx.save();
+      roundRect(351, 108, 578, 35, 6, 'rgba(13, 34, 43, .95)', 'rgba(99, 208, 207, .48)');
+      mono(toast, 640, 126, 9, COLORS.cyan, 'center');
+      ctx.restore();
+    } else if (performance.now() >= toastUntil) toast = '';
+  }
+  function loop(now) {
+    const dt = Math.min(.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  canvas.addEventListener('pointermove', event => {
+    const rect = canvas.getBoundingClientRect();
