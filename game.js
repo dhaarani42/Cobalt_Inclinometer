@@ -421,3 +421,50 @@
   function routeYAt(progress) {
     const level = LEVELS[levelIndex];
     const steps = Math.max(1, Math.ceil(progress * 80));
+    const step = progress / steps;
+    let y = 374;
+    for (let i = 0; i < steps; i++) {
+      const midProgress = (i + .5) * step;
+      y += Math.tan(slopeAt(level, midProgress) * Math.PI / 180) * 1100 * step;
+    }
+    return y;
+  }
+  function startLevel(index) {
+    levelIndex = index;
+    selectedNode = 0;
+    const level = LEVELS[index];
+    run = {
+      elapsed: 0, progress: 0, tilt: 0, tiltVelocity: 0, bobAngle: 0, integrity: 100,
+      stabilityTime: 0, nodes: level.nodes.map(() => 0), gains: level.nodes.slice(),
+      lastAdjusted: -1, lockedNode: -1, lockUntil: 0, nextEmp: level.empInterval,
+      lastTremor: 0, stabilizer: false, score: 0, failed: false,
+      hintShown: false, pulseFlash: 0
+    };
+    state = 'playing';
+    notify(index === 0 ? 'TRAINING LIVE Ã¢â‚¬â€ select a node and trim against the tilt.' : 'ORE STORM LIVE Ã¢â‚¬â€ magnetic tremors active.');
+    canvas.focus();
+  }
+  function torqueFromTremor() {
+    if (levelIndex === 0) return 0;
+    const phase = run.elapsed % 19;
+    if (phase > 5) return 0;
+    const envelope = Math.sin((phase / 5) * Math.PI);
+    const direction = Math.sin(Math.floor(run.elapsed / 19) * 1.7 + .8) >= 0 ? 1 : -1;
+    return direction * 7.5 * envelope;
+  }
+  function update(dt) {
+    if (state !== 'playing' || !run) return;
+    const level = LEVELS[levelIndex];
+    const previousElapsed = run.elapsed;
+    run.elapsed += dt;
+    run.progress = Math.min(1, run.progress + dt / level.duration * (run.stabilizer ? .43 : 1));
+
+    const routeSlope = slopeAt(level, run.progress);
+    const tremor = torqueFromTremor();
+    const correction = run.nodes.reduce((sum, angle, index) => sum + angle * run.gains[index], 0);
+    const targetTilt = routeSlope + tremor + correction;
+    const stiffness = levelIndex === 0 ? 5.3 : 6.3;
+    const damping = run.stabilizer ? 6.5 : 3.6;
+    const acceleration = (targetTilt - run.tilt) * stiffness - run.tiltVelocity * damping;
+    run.tiltVelocity += acceleration * dt;
+    run.tilt += run.tiltVelocity * dt;
