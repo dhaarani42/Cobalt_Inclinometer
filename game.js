@@ -315,7 +315,7 @@
       tag: '01 / FIND YOUR LEVEL',
       title: 'TRIM AGAINST THE LEAN',
       body: 'The route tilts the carrier. Your node angles push back. Their combined correction offsets the route slope; the live cargo tilt is the result.',
-      tip: 'Select a node, then use A / D or Ã¢â€ Â / Ã¢â€ â€™. Watch the plumb bob settle toward vertical.'
+      tip: 'Select a node, then use A / D or â† / â†’. Watch the plumb bob settle toward vertical.'
     },
     {
       tag: '02 / READ THE SIGNALS',
@@ -441,7 +441,7 @@
       hintShown: false, pulseFlash: 0
     };
     state = 'playing';
-    notify(index === 0 ? 'TRAINING LIVE Ã¢â‚¬â€ select a node and trim against the tilt.' : 'ORE STORM LIVE Ã¢â‚¬â€ magnetic tremors active.');
+    notify(index === 0 ? 'TRAINING LIVE â€” select a node and trim against the tilt.' : 'ORE STORM LIVE â€” magnetic tremors active.');
     canvas.focus();
   }
   function torqueFromTremor() {
@@ -490,12 +490,12 @@
       run.nextEmp += level.empInterval;
       run.pulseFlash = 1.2;
       playTone(125, .28, 'sawtooth');
-      notify(`EMP BURST Ã¢â‚¬â€ NODE ${locked + 1} LOCKED FOR 3.6 SECONDS`);
+      notify(`EMP BURST â€” NODE ${locked + 1} LOCKED FOR 3.6 SECONDS`);
     }
     if (run.lockedNode >= 0 && run.elapsed >= run.lockUntil) {
       run.lockedNode = -1;
       run.lastAdjusted = -1;
-      notify('EMP CLEARED Ã¢â‚¬â€ ALL NODES RESPONSIVE');
+      notify('EMP CLEARED â€” ALL NODES RESPONSIVE');
     }
     if (Math.abs(run.tilt) >= level.limit) {
       run.failed = true;
@@ -525,7 +525,7 @@
   function adjustNode(nodeIndex, amount) {
     if (state !== 'playing' || !run) return;
     if (run.lockedNode === nodeIndex) {
-      notify(`NODE ${nodeIndex + 1} IS EMP-LOCKED Ã¢â‚¬â€ ADJUST ANOTHER NODE`);
+      notify(`NODE ${nodeIndex + 1} IS EMP-LOCKED â€” ADJUST ANOTHER NODE`);
       playTone(155, .06, 'square');
       return;
     }
@@ -540,7 +540,7 @@
   function selectNode(index) {
     if (!run || index < 0 || index >= run.nodes.length) return;
     selectedNode = index;
-    if (run.lockedNode === index) notify(`NODE ${index + 1} LOCKED Ã¢â‚¬â€ SELECT ANOTHER NODE TO TRIM`);
+    if (run.lockedNode === index) notify(`NODE ${index + 1} LOCKED â€” SELECT ANOTHER NODE TO TRIM`);
     else playTone(300, .035);
   }
   function pauseGame() {
@@ -655,7 +655,7 @@
     const centerX = 526;
     ctx.strokeStyle = 'rgba(230, 247, 245, .5)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(centerX, 52); ctx.lineTo(centerX, 70); ctx.stroke();
-    mono(`${run.tilt >= 0 ? '+' : ''}${run.tilt.toFixed(1)}Ã‚Â°`, 676, 62, 13, Math.abs(run.tilt) > level.limit * .7 ? COLORS.red : COLORS.pale, 'right');
+    mono(`${run.tilt >= 0 ? '+' : ''}${run.tilt.toFixed(1)}Â°`, 676, 62, 13, Math.abs(run.tilt) > level.limit * .7 ? COLORS.red : COLORS.pale, 'right');
 
     mono('INTEGRITY', 725, 42, 9, '#819ba4');
     roundRect(725, 55, 128, 12, 6, '#172c35', '#3b5158');
@@ -685,11 +685,11 @@
       const active = selectedNode === i;
       roundRect(x, y, 205, 104, 8, locked ? 'rgba(70, 37, 27, .96)' : active ? '#102c38' : 'rgba(8, 23, 32, .95)', locked ? '#e08d53' : active ? '#59c4c9' : '#2d4853', active ? 2 : 1);
       mono(`BALANCE NODE 0${i + 1}`, x + 14, y + 18, 9, locked ? COLORS.amber : active ? COLORS.cyan : '#8aa2aa');
-      text(`${run.nodes[i] >= 0 ? '+' : ''}${run.nodes[i].toFixed(1)}Ã‚Â°`, x + 15, y + 52, 23, locked ? '#ffcd9a' : '#e2eff0', 700, 'left', 'DM Mono, Consolas, monospace');
+      text(`${run.nodes[i] >= 0 ? '+' : ''}${run.nodes[i].toFixed(1)}Â°`, x + 15, y + 52, 23, locked ? '#ffcd9a' : '#e2eff0', 700, 'left', 'DM Mono, Consolas, monospace');
       const lockedLabel = locked ? 'EMP LOCK' : `TRIM x${run.gains[i].toFixed(2)}`;
       mono(lockedLabel, x + 15, y + 79, 9, locked ? COLORS.amber : '#77919b');
       roundRect(x + 124, y + 34, 31, 40, 5, locked ? '#3c2923' : '#152e39', locked ? '#96603c' : '#41636d');
-      text('Ã¢Ë†â€™', x + 139.5, y + 54, 21, locked ? '#866950' : '#bbd3d7', 600, 'center');
+      text('âˆ’', x + 139.5, y + 54, 21, locked ? '#866950' : '#bbd3d7', 600, 'center');
       roundRect(x + 163, y + 34, 31, 40, 5, locked ? '#3c2923' : '#152e39', locked ? '#96603c' : '#41636d');
       text('+', x + 178.5, y + 54, 19, locked ? '#866950' : '#bbd3d7', 600, 'center');
       addHit(x, y, 205, 104, () => selectNode(i));
@@ -698,22 +698,22 @@
     }
   }
   function drawGameButtons() {
-    button('Ã¢â€¦Â¡  PAUSE', 1028, 106, 100, 35, pauseGame, { small: true });
+    button('â…¡  PAUSE', 1028, 106, 100, 35, pauseGame, { small: true });
     button(soundOn ? 'SOUND ON' : 'SOUND OFF', 1136, 106, 108, 35, toggleSound, { small: true });
     button('RESTART  R', 28, 106, 108, 35, restartLevel, { small: true });
     const x = 103, y = 532;
     roundRect(x, y, 203, 30, 6, run.stabilizer ? '#284d4e' : '#122630', run.stabilizer ? COLORS.cyan : '#38545e');
-    text(run.stabilizer ? 'Ã¢â€”â€°  STABILISER ENGAGED' : 'Ã¢â€”â€¹  STABILISER RELEASED', x + 101.5, y + 15, 10, run.stabilizer ? '#a7fff0' : '#9bb2b9', 800, 'center');
+    text(run.stabilizer ? 'â—‰  STABILISER ENGAGED' : 'â—‹  STABILISER RELEASED', x + 101.5, y + 15, 10, run.stabilizer ? '#a7fff0' : '#9bb2b9', 800, 'center');
     addHit(x, y, 203, 30, () => { run.stabilizer = !run.stabilizer; playTone(run.stabilizer ? 520 : 260); });
   }
   function drawBalanceHint() {
     const absTilt = Math.abs(run.tilt);
     let message = 'READ THE ROUTE  /  TRIM A NODE TO CENTER THE PLUMB';
     let color = '#93adb5';
-    if (run.lockedNode >= 0) { message = `EMP INTERFERENCE  /  NODE ${run.lockedNode + 1} OFFLINE Ã¢â‚¬â€ SWITCH NODES`; color = COLORS.amber; }
+    if (run.lockedNode >= 0) { message = `EMP INTERFERENCE  /  NODE ${run.lockedNode + 1} OFFLINE â€” SWITCH NODES`; color = COLORS.amber; }
     else if (absTilt > LEVELS[levelIndex].limit * .73) { message = 'LOAD CRITICAL  /  TRIM NOW TO PREVENT A TIP'; color = COLORS.red; }
-    else if (run.tilt > 3) { message = `LOAD LEANS DOWNHILL RIGHT  /  A OR Ã¢â€ Â TO COUNTER-TRIM NODE ${selectedNode + 1}`; color = run.tilt > LEVELS[levelIndex].limit * .5 ? COLORS.amber : '#a9c1c8'; }
-    else if (run.tilt < -3) { message = `LOAD LEANS DOWNHILL LEFT  /  D OR Ã¢â€ â€™ TO COUNTER-TRIM NODE ${selectedNode + 1}`; color = run.tilt < -LEVELS[levelIndex].limit * .5 ? COLORS.amber : '#a9c1c8'; }
+    else if (run.tilt > 3) { message = `LOAD LEANS DOWNHILL RIGHT  /  A OR â† TO COUNTER-TRIM NODE ${selectedNode + 1}`; color = run.tilt > LEVELS[levelIndex].limit * .5 ? COLORS.amber : '#a9c1c8'; }
+    else if (run.tilt < -3) { message = `LOAD LEANS DOWNHILL LEFT  /  D OR â†’ TO COUNTER-TRIM NODE ${selectedNode + 1}`; color = run.tilt < -LEVELS[levelIndex].limit * .5 ? COLORS.amber : '#a9c1c8'; }
     else if (Math.abs(run.tiltVelocity) > 3) { message = 'MOMENTUM CARRIES THE LOAD  /  COUNTER-TRIM EARLY'; color = COLORS.amber; }
     else if (run.stabilizer) { message = 'TRAVEL BRAKE ON  /  PLATFORM DAMPING INCREASED'; color = COLORS.cyan; }
     if (run.pulseFlash > 0) color = COLORS.amber;
@@ -797,3 +797,37 @@
 
   canvas.addEventListener('pointermove', event => {
     const rect = canvas.getBoundingClientRect();
+    pointer = { x: (event.clientX - rect.left) * W / rect.width, y: (event.clientY - rect.top) * H / rect.height };
+    canvas.style.cursor = hitAreas.some(hit => pointer.x >= hit.x && pointer.x <= hit.x + hit.w && pointer.y >= hit.y && pointer.y <= hit.y + hit.h) ? 'pointer' : 'default';
+  });
+  canvas.addEventListener('pointerdown', event => {
+    canvas.focus();
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * W / rect.width;
+    const y = (event.clientY - rect.top) * H / rect.height;
+    const hit = hitAreas.slice().reverse().find(item => x >= item.x && x <= item.x + item.w && y >= item.y && y <= item.y + item.h);
+    if (hit && !hit.disabled) hit.action();
+  });
+  window.addEventListener('keydown', event => {
+    const key = event.key.toLowerCase();
+    const handled = ['arrowleft', 'arrowright', 'a', 'd', 'q', 'e', ' ', 'escape', 'p', 'r', '1', '2', '3'];
+    if (handled.includes(key) && ['playing', 'paused', 'gameOver', 'levelComplete'].includes(state)) event.preventDefault();
+    if (state === 'playing' && run) {
+      if (key === 'a' || key === 'arrowleft') adjustNode(selectedNode, -1);
+      else if (key === 'd' || key === 'arrowright') adjustNode(selectedNode, 1);
+      else if (key === 'q') adjustNode(selectedNode, -.2);
+      else if (key === 'e') adjustNode(selectedNode, .2);
+      else if (key === ' ' && !event.repeat) { run.stabilizer = !run.stabilizer; playTone(run.stabilizer ? 520 : 260); }
+      else if (key === 'p' || key === 'escape') pauseGame();
+      else if (key === 'r' && !event.repeat) restartLevel();
+      else if (key === '1') selectNode(0);
+      else if (key === '2') selectNode(1);
+      else if (key === '3') selectNode(2);
+    } else if (state === 'paused') {
+      if (key === 'p' || key === 'escape' || key === ' ') pauseGame();
+      else if (key === 'r' && !event.repeat) restartLevel();
+    } else if ((state === 'gameOver' || state === 'levelComplete') && key === 'r' && !event.repeat) restartLevel();
+  });
+
+  requestAnimationFrame(loop);
+})();
