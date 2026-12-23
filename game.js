@@ -186,3 +186,50 @@
     drawMachinery();
     drawFloor();
   }
+  function drawCrystalCluster(x, y, scale, time) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = .79 + Math.sin(time * 2) * .05;
+    const glow = ctx.createRadialGradient(0, -9, 1, 0, -9, 74);
+    glow.addColorStop(0, 'rgba(57, 169, 255, .2)');
+    glow.addColorStop(1, 'rgba(57, 169, 255, 0)');
+    ctx.fillStyle = glow; ctx.fillRect(-78, -85, 156, 150);
+    const shapes = [[-35, 3, 18, 43], [-15, -12, 19, 63], [10, 0, 20, 48], [31, 13, 14, 35]];
+    shapes.forEach(([cx, cy, width, height], i) => {
+      ctx.beginPath();
+      ctx.moveTo(cx - width / 2, cy + height / 2);
+      ctx.lineTo(cx - width * .3, cy - height * .33);
+      ctx.lineTo(cx, cy - height / 2);
+      ctx.lineTo(cx + width * .45, cy - height * .18);
+      ctx.lineTo(cx + width / 2, cy + height / 2);
+      ctx.closePath();
+      const crystal = ctx.createLinearGradient(cx, cy - height / 2, cx, cy + height / 2);
+      crystal.addColorStop(0, i % 2 ? '#a0f3ff' : '#75cfff');
+      crystal.addColorStop(.4, i % 2 ? '#3889e9' : '#2767ca');
+      crystal.addColorStop(1, '#142d66');
+      ctx.fillStyle = crystal; ctx.fill();
+      ctx.strokeStyle = 'rgba(144, 226, 255, .47)'; ctx.lineWidth = 1; ctx.stroke();
+    });
+    ctx.restore();
+  }
+  function drawMachinery() {
+    ctx.fillStyle = '#101e27';
+    ctx.fillRect(0, 182, 30, 300);
+    ctx.fillRect(1248, 185, 32, 292);
+    ctx.strokeStyle = '#29414a';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(30, 209); ctx.lineTo(1248, 209); ctx.stroke();
+    ctx.lineWidth = 1;
+    for (let x = 45; x < W; x += 84) {
+      ctx.fillStyle = '#203541'; ctx.fillRect(x, 205, 4, 10);
+      ctx.fillStyle = '#142731'; ctx.fillRect(x + 8, 216, 2, 34);
+    }
+    for (const x of [177, 604, 1052]) {
+      ctx.fillStyle = '#162832';
+      ctx.fillRect(x, 234, 20, 120);
+      ctx.fillRect(x - 14, 344, 48, 8);
+      ctx.strokeStyle = 'rgba(94, 141, 153, .24)';
+      ctx.beginPath(); ctx.moveTo(x + 10, 240); ctx.lineTo(x + 10, 340); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + 10, 263, 7, 0, TAU); ctx.stroke();
+    }
