@@ -468,3 +468,50 @@
     const acceleration = (targetTilt - run.tilt) * stiffness - run.tiltVelocity * damping;
     run.tiltVelocity += acceleration * dt;
     run.tilt += run.tiltVelocity * dt;
+    const bobAcceleration = (-run.tilt * Math.PI / 180 - run.bobAngle) * 8 - run.bobAngle * 2.5;
+    run.bobAngle += bobAcceleration * dt;
+
+    const absTilt = Math.abs(run.tilt);
+    if (absTilt < level.limit * .42) run.stabilityTime += dt;
+    else if (absTilt > level.limit * .72) run.stabilityTime = Math.max(0, run.stabilityTime - dt * .5);
+    if (absTilt > level.limit * .48) {
+      const strain = (absTilt - level.limit * .48) / (level.limit * .52);
+      run.integrity = Math.max(0, run.integrity - dt * (levelIndex === 0 ? 5.2 : 7.2) * strain);
+    } else if (absTilt < level.limit * .3) {
+      run.integrity = Math.min(100, run.integrity + dt * .34);
+    }
+    run.score = Math.floor(run.progress * 1000 + run.integrity * 7 + run.stabilityTime * 2);
+    run.pulseFlash = Math.max(0, run.pulseFlash - dt);
+
+    if (level.empInterval && run.elapsed >= run.nextEmp) {
+      const locked = run.lastAdjusted >= 0 ? run.lastAdjusted : selectedNode;
+      run.lockedNode = locked;
+      run.lockUntil = run.elapsed + 3.6;
+      run.nextEmp += level.empInterval;
+      run.pulseFlash = 1.2;
+      playTone(125, .28, 'sawtooth');
+      notify(`EMP BURST Ã¢â‚¬â€ NODE ${locked + 1} LOCKED FOR 3.6 SECONDS`);
+    }
+    if (run.lockedNode >= 0 && run.elapsed >= run.lockUntil) {
+      run.lockedNode = -1;
+      run.lastAdjusted = -1;
+      notify('EMP CLEARED Ã¢â‚¬â€ ALL NODES RESPONSIVE');
+    }
+    if (Math.abs(run.tilt) >= level.limit) {
+      run.failed = true;
+      state = 'gameOver';
+      playTone(90, .5, 'triangle');
+      return;
+    }
+    if (run.integrity <= 0) {
+      run.failed = true;
+      state = 'gameOver';
+      playTone(90, .5, 'triangle');
+      return;
+    }
+    if (run.progress >= 1) {
+      run.integrity = Math.max(0, run.integrity);
+      state = 'levelComplete';
+      playTone(740, .16);
+      if (levelIndex === 0) {
+        unlocked = true;
