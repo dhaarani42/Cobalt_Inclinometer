@@ -327,3 +327,50 @@
       tag: '03 / EXPECT INTERFERENCE',
       title: 'THE ORE PUSHES BACK',
       body: 'Magnetic torque can shove a heavy load off balance. EMP bursts lock your most recently adjusted node for 3.6 seconds; switch nodes until the pulse clears.',
+      tip: 'EMP LOCKS THE LAST NODE YOU TRIMMED. SWITCH NODES UNTIL THE PULSE CLEARS.'
+    }
+  ];
+  function drawHowTo() {
+    panel(120, 71, 1040, 578);
+    mono('OPERATOR MANUAL  /  FIELD BRIEFING', 163, 117, 11, COLORS.cyan);
+    button('BACK', 1020, 93, 92, 38, () => { state = 'title'; }, { small: true });
+    drawTrackIllustration(163, 162, 954, 184);
+    const item = INSTRUCTIONS[instructionPage];
+    mono(item.tag, 166, 382, 10, '#83a6b1');
+    text(item.title, 164, 420, 31, '#e7f3f5', 800, 'left', 'Barlow Condensed, Impact, sans-serif');
+    wrapText(item.body, 165, 449, 810, 22, 14, '#aac0c6', 500);
+    if (instructionPage === 2) {
+      const controls = [
+        ['SELECT NODE', ['CLICK', '1', '2', '3']],
+        ['TRIM NODE', ['A', 'D', 'LEFT', 'RIGHT']],
+        ['FINE TRIM', ['Q', 'E']],
+        ['STABILISER', ['SPACE']],
+        ['PAUSE / RESUME', ['P', 'ESC']],
+        ['RESTART RUN', ['R']]
+      ];
+      controls.forEach((control, index) => drawControlCard(165 + (index % 3) * 317, 499 + Math.floor(index / 3) * 42, control[0], control[1]));
+      roundRect(164, 580, 947, 17, 5, 'rgba(58, 42, 28, .62)', 'rgba(255, 180, 95, .35)');
+      mono(item.tip, 177, 588.5, 8, '#f2c48f');
+    } else {
+      roundRect(164, 518, 947, 63, 8, '#102a35', '#274d59');
+      text('FIELD TIP', 184, 540, 10, COLORS.cyan, 800);
+      wrapText(item.tip, 273, 532, 810, 18, 12, '#bad0d5', 500);
+    }
+    for (let i = 0; i < INSTRUCTIONS.length; i++) {
+      roundRect(165 + i * 18, 600, 10, 4, 2, i === instructionPage ? COLORS.cyan : '#425b65');
+    }
+    button(instructionPage > 0 ? 'PREVIOUS' : 'LEVEL SELECT', 164, 615, 154, 40, () => {
+      if (instructionPage > 0) instructionPage--; else state = 'select';
+    }, { small: true });
+    button(instructionPage < INSTRUCTIONS.length - 1 ? 'NEXT BRIEFING' : 'CHOOSE A RUN', 935, 615, 176, 40, () => {
+      if (instructionPage < INSTRUCTIONS.length - 1) instructionPage++; else state = 'select';
+    }, { primary: instructionPage === INSTRUCTIONS.length - 1, small: true });
+  }
+  function drawControlCard(x, y, label, keys) {
+    roundRect(x, y, 300, 37, 6, '#0d222d', '#294955');
+    mono(label, x + 10, y + 18.5, 8, '#93abb2');
+    let right = x + 290;
+    for (let i = keys.length - 1; i >= 0; i--) {
+      const key = keys[i];
+      const width = key === 'SPACE' ? 47 : key === 'CLICK' ? 41 : key === 'RIGHT' ? 37 : key === 'LEFT' ? 31 : key === 'ESC' ? 28 : 20;
+      right -= width;
