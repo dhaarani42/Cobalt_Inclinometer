@@ -703,3 +703,50 @@
     button('RESTART  R', 28, 106, 108, 35, restartLevel, { small: true });
     const x = 103, y = 532;
     roundRect(x, y, 203, 30, 6, run.stabilizer ? '#284d4e' : '#122630', run.stabilizer ? COLORS.cyan : '#38545e');
+    text(run.stabilizer ? 'Ã¢â€”â€°  STABILISER ENGAGED' : 'Ã¢â€”â€¹  STABILISER RELEASED', x + 101.5, y + 15, 10, run.stabilizer ? '#a7fff0' : '#9bb2b9', 800, 'center');
+    addHit(x, y, 203, 30, () => { run.stabilizer = !run.stabilizer; playTone(run.stabilizer ? 520 : 260); });
+  }
+  function drawBalanceHint() {
+    const absTilt = Math.abs(run.tilt);
+    let message = 'READ THE ROUTE  /  TRIM A NODE TO CENTER THE PLUMB';
+    let color = '#93adb5';
+    if (run.lockedNode >= 0) { message = `EMP INTERFERENCE  /  NODE ${run.lockedNode + 1} OFFLINE Ã¢â‚¬â€ SWITCH NODES`; color = COLORS.amber; }
+    else if (absTilt > LEVELS[levelIndex].limit * .73) { message = 'LOAD CRITICAL  /  TRIM NOW TO PREVENT A TIP'; color = COLORS.red; }
+    else if (run.tilt > 3) { message = `LOAD LEANS DOWNHILL RIGHT  /  A OR Ã¢â€ Â TO COUNTER-TRIM NODE ${selectedNode + 1}`; color = run.tilt > LEVELS[levelIndex].limit * .5 ? COLORS.amber : '#a9c1c8'; }
+    else if (run.tilt < -3) { message = `LOAD LEANS DOWNHILL LEFT  /  D OR Ã¢â€ â€™ TO COUNTER-TRIM NODE ${selectedNode + 1}`; color = run.tilt < -LEVELS[levelIndex].limit * .5 ? COLORS.amber : '#a9c1c8'; }
+    else if (Math.abs(run.tiltVelocity) > 3) { message = 'MOMENTUM CARRIES THE LOAD  /  COUNTER-TRIM EARLY'; color = COLORS.amber; }
+    else if (run.stabilizer) { message = 'TRAVEL BRAKE ON  /  PLATFORM DAMPING INCREASED'; color = COLORS.cyan; }
+    if (run.pulseFlash > 0) color = COLORS.amber;
+    mono(message, 205, 519, 9, color);
+    if (levelIndex === 1 && torqueFromTremor() !== 0) {
+      const oreX = 90 + ((run.elapsed % 19) / 19) * 1100;
+      ctx.save();
+      ctx.globalAlpha = .45 + .25 * Math.sin(run.elapsed * 5);
+      ctx.strokeStyle = COLORS.blue; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(oreX, 270, 15, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(oreX, 270, 25, 0, TAU); ctx.stroke();
+      ctx.restore();
+      mono('ORE TREMOR', oreX, 233, 8, '#72b9ff', 'center');
+    }
+  }
+  function drawPlaying(time) {
+    drawRoute();
+    drawCart(time);
+    drawHud();
+  }
+
+  function drawOverlay(title, subtitle, details) {
+    ctx.fillStyle = 'rgba(1, 7, 12, .73)'; ctx.fillRect(0, 0, W, H);
+    panel(365, 148, 550, 426, 'rgba(8, 23, 32, .98)');
+    mono(subtitle, 640, 196, 10, COLORS.cyan, 'center');
+    text(title, 640, 245, 40, '#edf8f8', 800, 'center', 'Barlow Condensed, Impact, sans-serif');
+    wrapText(details, 447, 283, 385, 21, 13, '#abc0c5', 500);
+  }
+  function drawPaused() {
+    drawPlaying(performance.now() / 1000);
+    drawOverlay('OPERATION PAUSED', 'CARRIER HELD  /  SYSTEMS STANDBY', 'Your cargo is safe while the run is paused. Resume when you are ready to continue the haul.');
+    button('RESUME OPERATION', 432, 384, 200, 48, pauseGame, { primary: true });
+    button('RESTART RUN', 644, 384, 180, 48, restartLevel);
+    button('RETURN TO ROUTES', 432, 447, 200, 43, () => { state = 'select'; }, { small: true });
+    soundToggle(650, 450, 174);
+    mono('P / ESC TO RESUME     R TO RESTART', 640, 531, 9, '#718a94', 'center');
