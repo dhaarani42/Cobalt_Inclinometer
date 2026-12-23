@@ -280,3 +280,50 @@
     button('START OPERATION', 111, 528, 236, 54, () => { state = 'select'; playTone(460); }, { primary: true });
     button('HOW TO PLAY', 359, 528, 190, 54, () => { instructionPage = 0; state = 'howto'; }, {});
     soundToggle(1032, 548, 123);
+    mono('TWO RUNS  /  ONE SAFE HAUL', 112, 610, 10, '#718994');
+    mono(unlocked ? 'FIELD RECORD  //  ORE STORM CLEARED' : 'FIELD RECORD  //  TRAINING RUN AVAILABLE', 1155, 610, 10, unlocked ? COLORS.green : '#718994', 'right');
+  }
+  function drawTrackIllustration(x, y, w, h) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#0a1a25'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(60, 107, 124, .18)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(0, 26 + i * 37); ctx.lineTo(w, 26 + i * 37); ctx.stroke(); }
+    ctx.beginPath();
+    ctx.moveTo(12, 117); ctx.lineTo(98, 117); ctx.lineTo(163, 73); ctx.lineTo(221, 73); ctx.lineTo(282, 132); ctx.lineTo(386, 132);
+    ctx.strokeStyle = '#314a55'; ctx.lineWidth = 22; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.strokeStyle = '#71858a'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = COLORS.cyan; ctx.globalAlpha = .42; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(12, 108); ctx.lineTo(98, 108); ctx.lineTo(163, 64); ctx.lineTo(221, 64); ctx.lineTo(282, 123); ctx.lineTo(386, 123); ctx.stroke();
+    ctx.globalAlpha = 1;
+    drawMiniCart(114, 104, -0.13);
+    drawCrystalCluster(336, 106, .52, performance.now() / 1000);
+    ctx.restore();
+  }
+  function drawMiniCart(x, y, angle) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+    roundRect(-27, -23, 55, 9, 2, '#395260', '#91a4a8');
+    roundRect(-16, -46, 32, 22, 3, '#234b66', '#58d1e4');
+    ctx.fillStyle = '#53baff'; ctx.fillRect(-10, -42, 19, 13);
+    ctx.fillStyle = '#07121b';
+    ctx.beginPath(); ctx.arc(-15, -9, 5, 0, TAU); ctx.arc(15, -9, 5, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  const INSTRUCTIONS = [
+    {
+      tag: '01 / FIND YOUR LEVEL',
+      title: 'TRIM AGAINST THE LEAN',
+      body: 'The route tilts the carrier. Your node angles push back. Their combined correction offsets the route slope; the live cargo tilt is the result.',
+      tip: 'Select a node, then use A / D or Ã¢â€ Â / Ã¢â€ â€™. Watch the plumb bob settle toward vertical.'
+    },
+    {
+      tag: '02 / READ THE SIGNALS',
+      title: 'STAY AHEAD OF THE HAUL',
+      body: 'A centered stability bar and a plumb bob near vertical mean a safe load. Red zone tilt drains integrity; cross the limit and the cargo overturns.',
+      tip: 'Space engages the travel brake: the haul slows and the platform gains damping while you make a correction.'
+    },
+    {
+      tag: '03 / EXPECT INTERFERENCE',
+      title: 'THE ORE PUSHES BACK',
+      body: 'Magnetic torque can shove a heavy load off balance. EMP bursts lock your most recently adjusted node for 3.6 seconds; switch nodes until the pulse clears.',
