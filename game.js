@@ -233,3 +233,50 @@
       ctx.beginPath(); ctx.moveTo(x + 10, 240); ctx.lineTo(x + 10, 340); ctx.stroke();
       ctx.beginPath(); ctx.arc(x + 10, 263, 7, 0, TAU); ctx.stroke();
     }
+  }
+  function drawFloor() {
+    const floor = ctx.createLinearGradient(0, 480, 0, 720);
+    floor.addColorStop(0, 'rgba(9, 24, 32, .35)');
+    floor.addColorStop(1, '#050c12');
+    ctx.fillStyle = floor;
+    ctx.beginPath();
+    ctx.moveTo(0, 504); ctx.lineTo(1280, 504); ctx.lineTo(1280, 720); ctx.lineTo(0, 720); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(45, 77, 88, .25)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 15; i++) {
+      const x = ((i * 117 + 31) % 1280);
+      ctx.beginPath(); ctx.moveTo(x, 531 + (i % 4) * 12); ctx.lineTo(x + 48 + (i % 3) * 21, 532 + (i % 4) * 12); ctx.stroke();
+    }
+  }
+
+  function drawLogo(x, y, size = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(size, size);
+    ctx.shadowColor = COLORS.cyan; ctx.shadowBlur = 14;
+    ctx.strokeStyle = COLORS.cyan; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 28); ctx.lineTo(21, 6); ctx.lineTo(41, 28); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14, 28); ctx.lineTo(30, 12); ctx.lineTo(45, 28); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.fillStyle = '#081721'; ctx.fillRect(16, 21, 16, 19);
+    ctx.strokeStyle = '#6197a3'; ctx.lineWidth = 1; ctx.strokeRect(16, 21, 16, 19);
+    ctx.restore();
+  }
+
+  function drawTitle() {
+    panel(65, 74, 1150, 572, 'rgba(5, 16, 24, .83)');
+    drawLogo(112, 132, 1.15);
+    mono('DEEP-EARTH TRANSPORT SYSTEMS  /  FIELD OPERATOR EDITION', 176, 146, 11, COLORS.cyan);
+    text('GRAVELINE', 108, 224, 69, '#effbfc', 800, 'left', 'Barlow Condensed, Impact, sans-serif');
+    text('THE BALANCE PROTOCOL', 111, 273, 30, COLORS.cyan, 700, 'left', 'Barlow Condensed, Impact, sans-serif');
+    ctx.fillStyle = '#3a91a0'; ctx.fillRect(112, 300, 86, 3);
+    wrapText('Steer a heavy mineral haul through the deep. Trim the linked balance nodes, read the hanging plumb, and keep your cargo upright.', 112, 326, 462, 24, 16, '#a5bbc2', 500);
+
+    panel(687, 120, 470, 393, 'rgba(11, 27, 38, .76)');
+    mono('LIVE SYSTEM // SHAFT 04', 715, 149, 10, '#7ea0ad');
+    drawTrackIllustration(719, 180, 405, 200);
+    roundRect(714, 397, 410, 1, 1, 'rgba(99, 151, 163, .25)');
+    mono('LOAD VECTOR', 718, 424, 10, '#708995');
+    text('STABILITY IS A MOVING TARGET.', 718, 451, 16, '#d8edf0', 800);
+    text('Read the route. Trim before the tilt.', 718, 476, 13, '#9ab1b8', 500);
+
+    button('START OPERATION', 111, 528, 236, 54, () => { state = 'select'; playTone(460); }, { primary: true });
+    button('HOW TO PLAY', 359, 528, 190, 54, () => { instructionPage = 0; state = 'howto'; }, {});
+    soundToggle(1032, 548, 123);
