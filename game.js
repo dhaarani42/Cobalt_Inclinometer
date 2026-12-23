@@ -609,3 +609,50 @@
     for (let i = 0; i < 7; i++) {
       ctx.strokeStyle = i % 2 ? '#556b73' : '#172a33';
       ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-55 + i * 18, 4); ctx.lineTo(-55 + i * 18, 14); ctx.stroke();
+    }
+    roundRect(-38, -58, 76, 57, 5, '#18374a', '#5b8493', 2);
+    ctx.fillStyle = '#234f6c'; ctx.fillRect(-31, -51, 62, 42);
+    const oreGlow = ctx.createRadialGradient(0, -35, 1, 0, -35, 43);
+    oreGlow.addColorStop(0, 'rgba(76, 182, 255, .53)'); oreGlow.addColorStop(1, 'rgba(45, 107, 195, 0)');
+    ctx.fillStyle = oreGlow; ctx.fillRect(-42, -78, 84, 84);
+    drawOre(-22, -24, 1);
+    drawOre(1, -31, 1.1);
+    drawOre(21, -21, .83);
+    ctx.fillStyle = '#c5a86f'; ctx.fillRect(-34, -62, 68, 4);
+    ctx.fillStyle = '#c2d0ce'; ctx.fillRect(-76, -1, 152, 3);
+    ctx.fillStyle = '#d5e9e8'; ctx.beginPath(); ctx.arc(0, 1, 3, 0, TAU); ctx.fill();
+
+    // The bob hangs from the same rotating deck; its spring-damped angle follows cargo tilt.
+    ctx.save();
+    ctx.rotate(run.bobAngle);
+    ctx.strokeStyle = '#e8c98a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, 71); ctx.stroke();
+    ctx.fillStyle = '#ffcb65'; ctx.shadowColor = '#ffcb65'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(0, 73, 7, 0, TAU); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.restore();
+    ctx.restore();
+  }
+  function drawOre(x, y, scale) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.beginPath(); ctx.moveTo(-8, 10); ctx.lineTo(-6, -7); ctx.lineTo(0, -13); ctx.lineTo(8, -5); ctx.lineTo(9, 10); ctx.closePath();
+    const grad = ctx.createLinearGradient(0, -13, 0, 10);
+    grad.addColorStop(0, '#a1e9ff'); grad.addColorStop(.44, '#408be7'); grad.addColorStop(1, '#1e4386');
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHud() {
+    const level = LEVELS[levelIndex];
+    const stability = Math.max(0, 1 - Math.abs(run.tilt) / level.limit);
+    panel(28, 20, 1224, 74, 'rgba(6, 17, 25, .91)');
+    mono(`RUN 0${levelIndex + 1}  /  ${level.name}`, 51, 43, 10, COLORS.cyan);
+    text(`${level.weight} CARGO`, 51, 68, 13, '#dfedef', 800);
+
+    mono('CARGO STABILITY', 391, 42, 9, '#819ba4');
+    roundRect(391, 55, 270, 12, 6, '#172c35', '#3b5158');
+    roundRect(393, 57, 266 * stability, 8, 4, stability > .45 ? '#43c7c0' : '#eb7371');
+    const centerX = 526;
+    ctx.strokeStyle = 'rgba(230, 247, 245, .5)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(centerX, 52); ctx.lineTo(centerX, 70); ctx.stroke();
+    mono(`${run.tilt >= 0 ? '+' : ''}${run.tilt.toFixed(1)}Ã‚Â°`, 676, 62, 13, Math.abs(run.tilt) > level.limit * .7 ? COLORS.red : COLORS.pale, 'right');
