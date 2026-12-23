@@ -45,3 +45,50 @@
   let unlocked = false;
   try { unlocked = localStorage.getItem('graveline-protocol-clear') === 'yes'; } catch (_) { /* storage is optional */ }
 
+  function fitCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', fitCanvas);
+  fitCanvas();
+
+  function roundRect(x, y, w, h, r, fill, stroke, lineWidth = 1) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.lineWidth = lineWidth; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+  function text(value, x, y, size, color = COLORS.pale, weight = 500, align = 'left', family = 'Manrope, Segoe UI, sans-serif') {
+    ctx.font = `${weight} ${size}px ${family}`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
+  }
+  function mono(value, x, y, size = 11, color = COLORS.muted, align = 'left') {
+    text(value, x, y, size, color, 400, align, 'DM Mono, Consolas, monospace');
+  }
+  function wrapText(value, x, y, maxWidth, lineHeight, size = 16, color = COLORS.muted, weight = 400) {
+    ctx.font = `${weight} ${size}px Manrope, Segoe UI, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = color;
+    const words = value.split(/\s+/);
+    let line = '';
+    let row = 0;
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word;
+      if (ctx.measureText(next).width > maxWidth && line) {
+        ctx.fillText(line, x, y + row * lineHeight);
+        row++;
+        line = word;
+      } else line = next;
+    }
+    if (line) ctx.fillText(line, x, y + row * lineHeight);
+    return row + 1;
+  }
+  function addHit(x, y, w, h, action, disabled = false) {
+    hitAreas.push({ x, y, w, h, action, disabled });
+  }
