@@ -374,3 +374,50 @@
       const key = keys[i];
       const width = key === 'SPACE' ? 47 : key === 'CLICK' ? 41 : key === 'RIGHT' ? 37 : key === 'LEFT' ? 31 : key === 'ESC' ? 28 : 20;
       right -= width;
+      roundRect(right, y + 7, width, 23, 4, '#183642', '#416773');
+      text(key, right + width / 2, y + 18.5, 8, '#d8eff0', 800, 'center');
+      right -= 4;
+    }
+  }
+
+  function drawSelect() {
+    panel(105, 76, 1070, 565);
+    mono('ROUTE ASSIGNMENT  /  SELECT YOUR HAUL', 149, 121, 11, COLORS.cyan);
+    button('BACK', 1030, 98, 94, 38, () => { state = 'title'; }, { small: true });
+    text('Choose your run.', 148, 174, 37, '#e8f5f6', 800, 'left', 'Barlow Condensed, Impact, sans-serif');
+    text('Each route is a complete operation. The second opens after a safe first haul.', 149, 207, 14, '#9cb2ba', 500);
+    drawLevelCard(150, 252, LEVELS[0], 0, true);
+    drawLevelCard(660, 252, LEVELS[1], 1, unlocked);
+    mono('LEVEL 1 IS A TEACHING ROUTE. LEVEL 2 ADDS MAGNETIC TREMORS AND LIVE EMP INTERFERENCE.', 150, 594, 9, '#8299a2');
+  }
+  function drawLevelCard(x, y, level, index, available) {
+    const w = 470, h = 294;
+    const hovered = pointer.x >= x && pointer.x <= x + w && pointer.y >= y && pointer.y <= y + h;
+    roundRect(x, y, w, h, 9, hovered && available ? '#112b37' : '#0b1d28', available ? (hovered ? '#5fc6cb' : '#294853') : '#263943');
+    mono(`RUN 0${index + 1}  /  ${available ? 'READY' : 'LOCKED'}`, x + 24, y + 26, 10, available ? (index ? COLORS.amber : COLORS.cyan) : '#71848a');
+    text(level.name, x + 24, y + 63, 25, available ? '#e1eff1' : '#788a90', 800, 'left', 'Barlow Condensed, Impact, sans-serif');
+    mono(level.subtitle, x + 24, y + 89, 9, '#8ba5ad');
+    drawTrackIllustration(x + 24, y + 112, w - 48, 93);
+    wrapText(level.description, x + 24, y + 220, 277, 17, 11, available ? '#aabfc5' : '#74858a', 500);
+    button(available ? 'BEGIN RUN' : 'CLEAR RUN 01 FIRST', x + 322, y + 230, 124, 40, () => {
+      if (!available) { notify('Complete The Deep Mine to unlock this run.'); return; }
+      startLevel(index);
+    }, { primary: index === 0 && available, small: true, disabled: !available });
+  }
+
+  function slopeAt(level, progress) {
+    const points = level.slopes;
+    for (let i = 1; i < points.length; i++) {
+      if (progress <= points[i][0]) {
+        const [x0, y0] = points[i - 1];
+        const [x1, y1] = points[i];
+        const f = Math.max(0, Math.min(1, (progress - x0) / (x1 - x0)));
+        const smooth = f * f * (3 - 2 * f);
+        return y0 + (y1 - y0) * smooth;
+      }
+    }
+    return points[points.length - 1][1];
+  }
+  function routeYAt(progress) {
+    const level = LEVELS[levelIndex];
+    const steps = Math.max(1, Math.ceil(progress * 80));
