@@ -562,3 +562,50 @@
     for (let i = 0; i <= samples; i++) {
       const p = i / samples;
       const point = { x: 90 + p * 1100, y: routeYAt(p) };
+      points.push(point);
+    }
+    ctx.beginPath();
+    points.forEach((point, index) => index ? ctx.lineTo(point.x, point.y + 32) : ctx.moveTo(point.x, point.y + 32));
+    ctx.strokeStyle = 'rgba(0, 0, 0, .33)'; ctx.lineWidth = 30; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.beginPath();
+    points.forEach((point, index) => index ? ctx.lineTo(point.x, point.y + 21) : ctx.moveTo(point.x, point.y + 21));
+    ctx.strokeStyle = '#40515a'; ctx.lineWidth = 17; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.beginPath();
+    points.forEach((point, index) => index ? ctx.lineTo(point.x, point.y + 15) : ctx.moveTo(point.x, point.y + 15));
+    ctx.strokeStyle = '#91a0a0'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.beginPath();
+    points.forEach((point, index) => index ? ctx.lineTo(point.x, point.y + 40) : ctx.moveTo(point.x, point.y + 40));
+    ctx.strokeStyle = '#3c515a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    points.forEach((point, i) => {
+      if (i % 2) return;
+      ctx.fillStyle = '#263b43';
+      ctx.beginPath(); ctx.ellipse(point.x, point.y + 29, 8, 4, 0, 0, TAU); ctx.fill();
+    });
+    const goal = points[points.length - 1];
+    ctx.fillStyle = 'rgba(103, 231, 227, .17)';
+    ctx.beginPath(); ctx.arc(goal.x, goal.y + 7, 38, 0, TAU); ctx.fill();
+    ctx.strokeStyle = COLORS.cyan; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(goal.x, goal.y + 7, 24, 0, TAU); ctx.stroke();
+    mono('DEPOT', goal.x, goal.y - 22, 9, COLORS.cyan, 'center');
+  }
+  function drawCart(time) {
+    const { x, y } = routeGeometry();
+    const shake = (levelIndex === 1 ? Math.abs(torqueFromTremor()) * .32 : 0) * Math.sin(time * 37);
+    ctx.save(); ctx.translate(x, y + shake);
+    ctx.globalAlpha = .35;
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(0, 38, 88, 15, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.rotate(run.tilt * Math.PI / 180);
+    ctx.fillStyle = '#182932'; ctx.fillRect(-78, 20, 156, 7);
+    ctx.fillStyle = '#829298';
+    ctx.fillRect(-73, 17, 146, 3);
+    for (const wheelX of [-51, 51]) {
+      ctx.fillStyle = '#081218'; ctx.beginPath(); ctx.arc(wheelX, 31, 13, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#7a9094'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = '#53b4c3'; ctx.beginPath(); ctx.arc(wheelX, 31, 3, 0, TAU); ctx.fill();
+    }
+    roundRect(-68, 0, 136, 19, 3, '#334951', '#96a9a9', 1);
+    ctx.fillStyle = '#1b343e'; ctx.fillRect(-60, 4, 120, 9);
+    for (let i = 0; i < 7; i++) {
+      ctx.strokeStyle = i % 2 ? '#556b73' : '#172a33';
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-55 + i * 18, 4); ctx.lineTo(-55 + i * 18, 14); ctx.stroke();
