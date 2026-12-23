@@ -656,3 +656,50 @@
     ctx.strokeStyle = 'rgba(230, 247, 245, .5)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(centerX, 52); ctx.lineTo(centerX, 70); ctx.stroke();
     mono(`${run.tilt >= 0 ? '+' : ''}${run.tilt.toFixed(1)}Ã‚Â°`, 676, 62, 13, Math.abs(run.tilt) > level.limit * .7 ? COLORS.red : COLORS.pale, 'right');
+
+    mono('INTEGRITY', 725, 42, 9, '#819ba4');
+    roundRect(725, 55, 128, 12, 6, '#172c35', '#3b5158');
+    roundRect(727, 57, 124 * run.integrity / 100, 8, 4, run.integrity > 38 ? COLORS.green : COLORS.red);
+    text(`${Math.ceil(run.integrity)}%`, 862, 62, 12, '#d8e8e9', 700);
+    mono('DISTANCE', 930, 42, 9, '#819ba4');
+    text(`${Math.floor(run.progress * 100)}%`, 930, 66, 16, '#e3f0f1', 800);
+    mono('SCORE', 1031, 42, 9, '#819ba4');
+    text(String(run.score).padStart(5, '0'), 1031, 66, 16, '#e3f0f1', 800);
+
+    const empText = level.empInterval ? (run.lockedNode >= 0 ? `LOCK ${Math.max(0, run.lockUntil - run.elapsed).toFixed(1)}s` : `EMP ${Math.max(0, run.nextEmp - run.elapsed).toFixed(1)}s`) : 'EMP NONE';
+    const empColor = run.lockedNode >= 0 ? COLORS.amber : levelIndex ? '#b5c4b9' : '#78919a';
+    mono(empText, 1209, 42, 10, empColor, 'right');
+
+    drawNodePanel();
+    drawGameButtons();
+    drawBalanceHint();
+  }
+  function drawNodePanel() {
+    const count = run.nodes.length;
+    const total = count * 205 + (count - 1) * 12;
+    const start = (W - total) / 2;
+    for (let i = 0; i < count; i++) {
+      const x = start + i * 217;
+      const y = 579;
+      const locked = run.lockedNode === i;
+      const active = selectedNode === i;
+      roundRect(x, y, 205, 104, 8, locked ? 'rgba(70, 37, 27, .96)' : active ? '#102c38' : 'rgba(8, 23, 32, .95)', locked ? '#e08d53' : active ? '#59c4c9' : '#2d4853', active ? 2 : 1);
+      mono(`BALANCE NODE 0${i + 1}`, x + 14, y + 18, 9, locked ? COLORS.amber : active ? COLORS.cyan : '#8aa2aa');
+      text(`${run.nodes[i] >= 0 ? '+' : ''}${run.nodes[i].toFixed(1)}Ã‚Â°`, x + 15, y + 52, 23, locked ? '#ffcd9a' : '#e2eff0', 700, 'left', 'DM Mono, Consolas, monospace');
+      const lockedLabel = locked ? 'EMP LOCK' : `TRIM x${run.gains[i].toFixed(2)}`;
+      mono(lockedLabel, x + 15, y + 79, 9, locked ? COLORS.amber : '#77919b');
+      roundRect(x + 124, y + 34, 31, 40, 5, locked ? '#3c2923' : '#152e39', locked ? '#96603c' : '#41636d');
+      text('Ã¢Ë†â€™', x + 139.5, y + 54, 21, locked ? '#866950' : '#bbd3d7', 600, 'center');
+      roundRect(x + 163, y + 34, 31, 40, 5, locked ? '#3c2923' : '#152e39', locked ? '#96603c' : '#41636d');
+      text('+', x + 178.5, y + 54, 19, locked ? '#866950' : '#bbd3d7', 600, 'center');
+      addHit(x, y, 205, 104, () => selectNode(i));
+      addHit(x + 121, y + 32, 37, 45, () => adjustNode(i, -1), locked);
+      addHit(x + 160, y + 32, 38, 45, () => adjustNode(i, 1), locked);
+    }
+  }
+  function drawGameButtons() {
+    button('Ã¢â€¦Â¡  PAUSE', 1028, 106, 100, 35, pauseGame, { small: true });
+    button(soundOn ? 'SOUND ON' : 'SOUND OFF', 1136, 106, 108, 35, toggleSound, { small: true });
+    button('RESTART  R', 28, 106, 108, 35, restartLevel, { small: true });
+    const x = 103, y = 532;
+    roundRect(x, y, 203, 30, 6, run.stabilizer ? '#284d4e' : '#122630', run.stabilizer ? COLORS.cyan : '#38545e');
